@@ -190,3 +190,19 @@ test('unknown message types resolve to failure without calling Anki', async () =
     assert.strictEqual(called, false);
     assert.deepStrictEqual(sent, [[7, { msgType: 'bogus', msg: { state: 'failure' } }]]);
 });
+
+test('the Japanese definition gets the page context, or the passage without one', async () => {
+    const contexts = [];
+    for (const originalPhrase of ['page context', '']) {
+        await run({
+            msgType: 'generateExamplePhrase', word: 'run', definition: 'd', originalPhrase
+        }, {
+            generateExamplePhrase: async () => 'A short passage.',
+            generateJapaneseDefinition: async (word, definition, context) => {
+                contexts.push(context);
+                return '走る';
+            }
+        });
+    }
+    assert.deepStrictEqual(contexts, ['page context', 'A short passage.']);
+});

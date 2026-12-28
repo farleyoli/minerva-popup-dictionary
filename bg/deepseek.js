@@ -16,7 +16,8 @@ const DEEPSEEK_TIMEOUT_MS = 30000;
 const DEEPSEEK_SYSTEM_PROMPT =
     "You write example passages for English vocabulary learners. Given a " +
     "word, its definition, and the context where it appeared, you write a " +
-    "short GRE-style passage that uses the word in the same sense.";
+    "short GRE-style passage that uses the word in the same sense as that " +
+    "context.";
 const DEEPSEEK_JAPANESE_SYSTEM_PROMPT =
     "You give short Japanese translations of English words for learners of " +
     "English. You reply with 1 to 3 Japanese words only.";
@@ -119,6 +120,28 @@ function estimateTokens(text) {
 }
 
 /**
+ * Builds the prompt lines describing which sense of the word to use. The
+ * definition lists every dictionary sense, so the context has to pick one.
+ * @param {string} definitionText Plain-text definition of the word.
+ * @param {string} context Text using the word in the intended sense, or "".
+ * @return {Array<string>} Prompt lines.
+ */
+function buildSenseLines(definitionText, context) {
+    if (!context) {
+        return ["Definition: " + definitionText];
+    }
+    return [
+        "Definition (may list several senses): " + definitionText,
+        "Original context: " + context,
+        "",
+        "First decide silently which single sense the word (or an inflected " +
+            "form of it) has in the original context. Use only that sense and " +
+            "ignore all the others, even if they are listed first or are more " +
+            "common."
+    ];
+}
+
+/**
  * Builds the chat messages sent to DeepSeek.
  * @param {string} word Word being studied.
  * @param {string} definitionText Plain-text definition of the word.
@@ -128,19 +151,18 @@ function estimateTokens(text) {
 function buildDeepSeekMessages(word, definitionText, originalPhrase) {
     const lines = [
         "Target word: " + word,
-        "Definition: " + definitionText
+        ...buildSenseLines(definitionText, originalPhrase)
     ];
-    if (originalPhrase) {
-        lines.push("Original context: " + originalPhrase);
-    }
     lines.push(
         "",
         "Write a passage of 2 to 3 sentences for a vocabulary learner.",
         "Requirements:",
         "- Use the target word exactly as written every time it appears: never change its form, tense, or number (for example, do not write \"determined\" or \"determines\" when the target word is \"determine\").",
         "- Use the target word at least once.",
-        "- Use the same sense of the word as the definition.",
-        "- Match the meaning of the original context, but make the passage easier to study than a newspaper article.",
+        originalPhrase
+            ? "- Every use of the target word must have the same meaning and part of speech as in the original context."
+            : "- Use the target word in a single sense from the definition.",
+        "- Make the passage easier to study than a newspaper article, and do not copy the original context.",
         "- Use clear, textbook-style vocabulary and avoid other rare words.",
         "- Write plain text only: no quotes, titles, bullet points, or cloze markup.",
         "- Before answering, reread the passage and confirm that every occurrence of the target word is exactly as written."
@@ -153,18 +175,20 @@ function buildDeepSeekMessages(word, definitionText, originalPhrase) {
 
 /**
  * Builds the chat messages requesting 1 to 3 Japanese words that translate
- * the English word in the sense of its definition.
+ * the English word in the sense it has in the given context.
  * @param {string} word Word being studied.
  * @param {string} definitionText Plain-text definition of the word.
+ * @param {string} context Text using the word in the intended sense, or "".
  * @return {Array<Object>} Chat messages.
  */
-function buildJapaneseDefinitionMessages(word, definitionText) {
+function buildJapaneseDefinitionMessages(word, definitionText, context) {
     const lines = [
         "English word: " + word,
-        "Definition: " + definitionText,
+        ...buildSenseLines(definitionText, context),
         "",
         "Give 1 to 3 Japanese words that translate this English word in the " +
-            "sense of the definition above, for a learner of English.",
+            (context ? "sense it has in the original context" : "sense of the definition above") +
+            ", for a learner of English.",
         "Use everyday Japanese only: no romaji, no English words, no " +
             "explanations, no example sentences.",
         "Return only the words, separated by a Japanese comma (、) when there " +
@@ -252,13 +276,14 @@ async function generateExamplePhrase(word, definitionText, originalPhrase) {
 
 /**
  * Calls the DeepSeek chat completions API and returns 1 to 3 Japanese words
- * translating the word in the sense of the given English definition.
+ * translating the word in the sense it has in the given context.
  * @param {string} word Word being studied.
  * @param {string} definitionText Plain-text definition of the word.
+ * @param {string} context Text using the word in the intended sense, or "".
  * @return {Promise<string>} Generated Japanese words.
  */
-async function generateJapaneseDefinition(word, definitionText) {
+async function generateJapaneseDefinition(word, definitionText, context) {
     return requestDeepSeekChat(
-        buildJapaneseDefinitionMessages(word, definitionText)
+        buildJapaneseDefinitionMessages(word, definitionText, context)
     );
 }

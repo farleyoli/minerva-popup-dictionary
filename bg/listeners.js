@@ -60,8 +60,10 @@ async function messageHandler (request, sender) {
                 failureReason = error && error.reason ? error.reason : null;
             });
             if (typeof retObj === "string" && retObj) {
+                // Without page context, the passage itself fixes the sense.
                 const japaneseDefinition = await generateJapaneseDefinition(
-                    request.word, request.definition
+                    request.word, request.definition,
+                    request.originalPhrase || retObj
                 ).catch( () => "" );
                 sendToTab(sender.tab.id, {
                     "msgType": request.msgType,

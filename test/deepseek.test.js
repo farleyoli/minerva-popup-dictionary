@@ -266,3 +266,21 @@ test('a daily limit of zero disables the limit', async () => {
         'A passage.'
     );
 });
+
+test('both prompts pin the sense to the original context', async () => {
+    const sandbox = setup();
+    const prompts = [];
+    sandbox.fetch = async (url, options) => {
+        prompts.push(JSON.parse(options.body).messages[1].content);
+        return fakeResponse({ body: completion('ok', 10) });
+    };
+    const definition = 'A financial institution. The edge of a river.';
+    const context = 'We sat on the bank and fished.';
+    await sandbox.generateExamplePhrase('bank', definition, context);
+    await sandbox.generateJapaneseDefinition('bank', definition, context);
+    assert.strictEqual(prompts.length, 2);
+    for (const prompt of prompts) {
+        assert.ok(prompt.includes('Original context: ' + context));
+        assert.match(prompt, /Use only that sense/);
+    }
+});
