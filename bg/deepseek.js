@@ -157,7 +157,8 @@ function buildDeepSeekMessages(word, definitionText, originalPhrase) {
         "",
         "Write a passage of 2 to 3 sentences for a vocabulary learner.",
         "Requirements:",
-        "- Use the target word exactly as written every time it appears: never change its form, tense, or number (for example, do not write \"determined\" or \"determines\" when the target word is \"determine\").",
+        "- Every sentence must be grammatically correct. Inflect the target word whenever the grammar requires it: for the target word \"tether\", write \"stay tethered to\", never \"stay tether to\".",
+        "- Only tense, number, and similar inflections are allowed: do not replace the target word with a synonym or a derived word. If the target word is itself an inflected form, keep it as written and build the sentence around it.",
         "- Use the target word at least once.",
         originalPhrase
             ? "- Every use of the target word must have the same meaning and part of speech as in the original context."
@@ -165,7 +166,7 @@ function buildDeepSeekMessages(word, definitionText, originalPhrase) {
         "- Make the passage easier to study than a newspaper article, and do not copy the original context.",
         "- Use clear, textbook-style vocabulary and avoid other rare words.",
         "- Write the passage as plain text only: no quotes, titles, bullet points, or cloze markup.",
-        "- Before answering, reread the passage and confirm that every occurrence of the target word is exactly as written.",
+        "- Before answering, reread the passage and fix any sentence where the form of the target word is ungrammatical.",
         "",
         "Senses in the definition are numbered in square brackets. Reply in exactly this format:",
         "Sense: <number of the one sense used in the passage, choosing the most specific match, or 0 if none matches>",
