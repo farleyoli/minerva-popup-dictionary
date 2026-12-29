@@ -58,5 +58,20 @@ By default, cards use the phrase captured from the page. To study with an easier
 
 The key is stored locally in your browser and is only used by the extension's background page. When you click `Add to Anki (AI)`, the passage is generated from the word's definition; one to three Japanese words are shown under the English definition and the original page phrase is kept at the bottom of the card answer. If generation fails or the daily token limit is reached, the page phrase is used instead.
 
+## Word prevalence on cards (optional)
+Cards can also show the percentage of people who know the word (e.g. `Known by 67%`). The data comes from [Word prevalence norms for 62,000 English lemmas](https://doi.org/10.3758/s13428-018-1077-9) (Brysbaert, Mandera, McCormick & Keuleers, 2019). It is **not included in this repository**, as it has its own license (CC BY-NC-SA 4.0, non-commercial use only), so you need to download it yourself:
+
+1. Create a folder named `word_prevalence` inside the MPD directory.
+2. Download `English_Word_Prevalences.xlsx` from the [authors' OSF page](https://osf.io/g4xrt/) ([direct link](https://osf.io/download/nbu9e/)) into that folder.
+3. From the MPD directory, convert it to the format used by the extension (requires Python 3, with no extra packages):
+
+   ```sh
+   python3 convert-prevalence.py
+   ```
+
+4. Reload the extension in `chrome://extensions`.
+
+This creates `word_prevalence/prevalence.json`, and new cards will then include the percentage. Without that file, cards simply don't show it. Please don't commit the `word_prevalence` folder to this repository.
+
 ## License
 All the code in this repository (**excluding** the Wiktionary files) falls under the MIT license. The original texts of Wiktionary entries are dual-licensed to the public under both the Creative Commons Attribution-ShareAlike 3.0 Unported License (CC-BY-SA) and the GNU Free Documentation License (GFDL).

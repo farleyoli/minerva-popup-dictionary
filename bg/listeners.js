@@ -17,22 +17,45 @@ function modelForCardType(cardType) {
 }
 
 /**
+ * Reads the share of people who know a word from the optional file
+ * word_prevalence/prevalence.json, which is not part of the repository.
+ * @param {string} word Word being added to Anki.
+ * @return {Promise<string>} Share such as "64%", or "" when the file or the
+ * word is missing.
+ */
+async function getPrevalenceForCard(word) {
+    try {
+        const url = chrome.runtime.getURL("word_prevalence/prevalence.json");
+        const prevalences = await (await fetch(url)).json();
+        const trimmed = word.trim();
+        for (const key of [trimmed, trimmed.toLowerCase()]) {
+            if (typeof prevalences[key] === "number") return prevalences[key] + "%";
+        }
+    } catch (e) {
+        // The file is optional: without it, the field is left blank.
+    }
+    return "";
+}
+
+/**
  * Routes an add-card request to the model selected in the options page.
  * @param {Object} request Message sent by the content script.
- * @return {Object} Promise containing the new note id.
+ * @return {Promise} Promise containing the new note id.
  */
-function addCardForRequest(request) {
+async function addCardForRequest(request) {
+    const prevalence = await getPrevalenceForCard(request.word);
     if (request.cardType === "deepseek") {
         return addAiCard(
             request.id, request.word, request.phrase, request.originalPhrase,
             request.dfn, request.pageTitle, request.dateCreated,
-            request.frequency, request.ipa, request.japaneseDefinition
+            request.frequency, request.ipa, request.japaneseDefinition,
+            prevalence
         );
     }
     return addCard(
         request.id, request.word, request.phrase, request.dfn,
         request.pageTitle, request.dateCreated, request.frequency,
-        request.ipa
+        request.ipa, prevalence
     );
 }
 

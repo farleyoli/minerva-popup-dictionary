@@ -78,7 +78,7 @@ test('addCard with the deepseek card type routes to addAiCard with the original 
     });
     assert.deepStrictEqual(captured, [
         'id-1', 'run', 'p', 'orig', 'd', 'Title', '2026-03-07', '100', 'rʌn',
-        '走る。'
+        '走る。', ''
     ]);
     assert.deepStrictEqual(sent, [[7, { msgType: 'addCard', msg: { state: 'success', result: 321 } }]]);
 });
@@ -93,7 +93,7 @@ test('addCard with the page card type routes to addCard', async () => {
         addAiCard: async () => { throw new Error('wrong model'); }
     });
     assert.deepStrictEqual(captured, [
-        'id-1', 'run', 'p', 'd', 'Title', '2026-03-07', '100', 'rʌn'
+        'id-1', 'run', 'p', 'd', 'Title', '2026-03-07', '100', 'rʌn', ''
     ]);
     assert.deepStrictEqual(sent, [[7, { msgType: 'addCard', msg: { state: 'success', result: 123 } }]]);
 });
@@ -205,4 +205,40 @@ test('the Japanese definition gets the page context, or the passage without one'
         });
     }
     assert.deepStrictEqual(contexts, ['page context', 'A short passage.']);
+});
+
+function runAddCard(request, fetchImpl) {
+    const sandbox = load();
+    let captured;
+    sandbox.chrome.runtime.getURL = file => 'chrome-extension://id/' + file;
+    sandbox.fetch = fetchImpl;
+    sandbox.addCard = async (...args) => { captured = args; return 1; };
+    sandbox.addAiCard = async (...args) => { captured = args; return 1; };
+    return sandbox.messageHandler(
+        { msgType: 'addCard', id: 'i', phrase: 'p', dfn: 'd', frequency: '100', ...request },
+        { tab: { id: 7 } }
+    ).then(() => captured);
+}
+
+test('addCard passes the prevalence separately from the frequency when the file is present', async () => {
+    let requested;
+    const withFile = async url => {
+        requested = url;
+        return { json: async () => ({ callow: 64, nil: 0 }) };
+    };
+    const pageArgs = await runAddCard({ word: 'Callow ' }, withFile);
+    assert.strictEqual(pageArgs[6], '100');
+    assert.strictEqual(pageArgs[8], '64%');
+    assert.strictEqual(requested, 'chrome-extension://id/word_prevalence/prevalence.json');
+    const aiArgs = await runAddCard({ word: 'callow', cardType: 'deepseek' }, withFile);
+    assert.strictEqual(aiArgs[7], '100');
+    assert.strictEqual(aiArgs[10], '64%');
+    assert.strictEqual((await runAddCard({ word: 'nil' }, withFile))[8], '0%');
+});
+
+test('addCard leaves the prevalence blank without the file or the word', async () => {
+    const missingFile = async () => { throw new TypeError('Failed to fetch'); };
+    const withFile = async () => ({ json: async () => ({ callow: 64 }) });
+    assert.strictEqual((await runAddCard({ word: 'callow' }, missingFile))[8], '');
+    assert.strictEqual((await runAddCard({ word: 'constructor' }, withFile))[8], '');
 });

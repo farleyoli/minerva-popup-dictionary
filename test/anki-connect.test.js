@@ -177,7 +177,7 @@ test('migrateModel appends new fields and updates the template in place', async 
     const added = calls
         .filter(([action]) => action === 'modelFieldAdd')
         .map(([, params]) => params.fieldName);
-    assert.deepStrictEqual(added, ['page-title', 'date-created', 'frequency', 'ipa']);
+    assert.deepStrictEqual(added, ['page-title', 'date-created', 'frequency', 'ipa', 'prevalence']);
     assert.ok(calls.some(([action]) => action === 'updateModelTemplates'));
 });
 
@@ -279,7 +279,7 @@ test('addCard builds the note from the given fields and adds it', async () => {
     };
 
     const result = await sandbox.addCard(
-        'id-1', 'word', 'phrase', 'dfn', 'Title', '2026-03-07', '100', 'wɜːd'
+        'id-1', 'word', 'phrase', 'dfn', 'Title', '2026-03-07', '100', 'wɜːd', '64%'
     );
     assert.strictEqual(result, 123);
     assert.strictEqual(captured.action, 'addNote');
@@ -293,7 +293,8 @@ test('addCard builds the note from the given fields and adds it', async () => {
         'page-title': 'Title',
         'date-created': '2026-03-07',
         frequency: '100',
-        ipa: 'wɜːd'
+        ipa: 'wɜːd',
+        prevalence: '64%'
     });
     assert.deepStrictEqual(plain(captured.params.note.options), {
         allowDuplicate: false,
@@ -309,7 +310,8 @@ test('the AI model stores the original phrase and Japanese definition on the ans
     const { sandbox, AI_MODEL, AI_MODEL_FIELDS, AI_CARD_TEMPLATE } = setup();
     assert.deepStrictEqual([...AI_MODEL_FIELDS], [
         'id', 'word', 'example-phrase', 'original-phrase', 'definition',
-        'page-title', 'date-created', 'frequency', 'ipa', 'japanese-definition'
+        'page-title', 'date-created', 'frequency', 'ipa', 'japanese-definition',
+        'prevalence'
     ]);
     assert.match(AI_CARD_TEMPLATE.Front, /{{cloze:example-phrase}}/);
     assert.doesNotMatch(AI_CARD_TEMPLATE.Front, /{{original-phrase}}/);
@@ -341,7 +343,7 @@ test('addAiCard builds the note from the given fields and adds it to the AI mode
 
     const result = await sandbox.addAiCard(
         'id-1', 'word', '<p>{{c1::word}} here.</p>', '<p>original context</p>',
-        'dfn', 'Title', '2026-03-07', '100', 'wɜːd', '簡単な意味。'
+        'dfn', 'Title', '2026-03-07', '100', 'wɜːd', '簡単な意味。', '64%'
     );
     assert.strictEqual(result, 456);
     assert.strictEqual(captured.action, 'addNote');
@@ -356,7 +358,8 @@ test('addAiCard builds the note from the given fields and adds it to the AI mode
         'date-created': '2026-03-07',
         frequency: '100',
         ipa: 'wɜːd',
-        'japanese-definition': '簡単な意味。'
+        'japanese-definition': '簡単な意味。',
+        prevalence: '64%'
     });
 });
 
@@ -383,7 +386,8 @@ test('wordExistsInDeck probes the requested model', async () => {
         'date-created': '',
         frequency: '',
         ipa: '',
-        'japanese-definition': ''
+        'japanese-definition': '',
+        prevalence: ''
     });
 });
 
