@@ -68,3 +68,9 @@ test('card creation dates use a zero-padded local calendar date', () => {
     const {getCardCreationDate} = loadContentWithDate({year: 2026, month: 3, day: 7});
     assert.strictEqual(getCardCreationDate(), '2026-03-07');
 });
+
+test('the background page declares UTF-8 so card templates are not garbled', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'bg', 'background.html'), 'utf8');
+    const charset = html.search(/<meta charset="utf-8">/i);
+    assert.ok(charset !== -1 && charset < html.indexOf('<script'));
+});
