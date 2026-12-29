@@ -17,11 +17,11 @@ function modelForCardType(cardType) {
 }
 
 /**
- * Reads the share of people who know a word from the optional file
+ * Reads the percentage of people who know a word from the optional file
  * word_prevalence/prevalence.json, which is not part of the repository.
  * @param {string} word Word being added to Anki.
- * @return {Promise<string>} Share such as "64%", or "" when the file or the
- * word is missing.
+ * @return {Promise<string>} Bare number such as "64", so that Anki can sort by
+ * it, or "" when the file or the word is missing.
  */
 async function getPrevalenceForCard(word) {
     try {
@@ -29,7 +29,7 @@ async function getPrevalenceForCard(word) {
         const prevalences = await (await fetch(url)).json();
         const trimmed = word.trim();
         for (const key of [trimmed, trimmed.toLowerCase()]) {
-            if (typeof prevalences[key] === "number") return prevalences[key] + "%";
+            if (typeof prevalences[key] === "number") return String(prevalences[key]);
         }
     } catch (e) {
         // The file is optional: without it, the field is left blank.

@@ -279,7 +279,7 @@ test('addCard builds the note from the given fields and adds it', async () => {
     };
 
     const result = await sandbox.addCard(
-        'id-1', 'word', 'phrase', 'dfn', 'Title', '2026-03-07', '100', 'wɜːd', '64%'
+        'id-1', 'word', 'phrase', 'dfn', 'Title', '2026-03-07', '100', 'wɜːd', '64'
     );
     assert.strictEqual(result, 123);
     assert.strictEqual(captured.action, 'addNote');
@@ -294,7 +294,7 @@ test('addCard builds the note from the given fields and adds it', async () => {
         'date-created': '2026-03-07',
         frequency: '100',
         ipa: 'wɜːd',
-        prevalence: '64%'
+        prevalence: '64'
     });
     assert.deepStrictEqual(plain(captured.params.note.options), {
         allowDuplicate: false,
@@ -343,7 +343,7 @@ test('addAiCard builds the note from the given fields and adds it to the AI mode
 
     const result = await sandbox.addAiCard(
         'id-1', 'word', '<p>{{c1::word}} here.</p>', '<p>original context</p>',
-        'dfn', 'Title', '2026-03-07', '100', 'wɜːd', '簡単な意味。', '64%'
+        'dfn', 'Title', '2026-03-07', '100', 'wɜːd', '簡単な意味。', '64'
     );
     assert.strictEqual(result, 456);
     assert.strictEqual(captured.action, 'addNote');
@@ -359,7 +359,7 @@ test('addAiCard builds the note from the given fields and adds it to the AI mode
         frequency: '100',
         ipa: 'wɜːd',
         'japanese-definition': '簡単な意味。',
-        prevalence: '64%'
+        prevalence: '64'
     });
 });
 

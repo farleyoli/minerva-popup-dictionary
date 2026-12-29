@@ -40,7 +40,7 @@ test('Minerva model includes source metadata, IPA, and answer-side word', () => 
     assert.match(MINERVA_CARD_TEMPLATE.Back, /{{frequency}}/);
     assert.match(MINERVA_CARD_TEMPLATE.Back, /{{ipa}}/);
     assert.doesNotMatch(MINERVA_CARD_TEMPLATE.Front, /{{prevalence}}/);
-    assert.match(MINERVA_CARD_TEMPLATE.Back, /{{#prevalence}}.*{{prevalence}}.*{{\/prevalence}}/);
+    assert.match(MINERVA_CARD_TEMPLATE.Back, /{{#prevalence}}.*{{prevalence}}%.*{{\/prevalence}}/);
     assert.ok(
         MINERVA_CARD_TEMPLATE.Back.indexOf('{{cloze:example-phrase}}') <
         MINERVA_CARD_TEMPLATE.Back.indexOf('{{word}}')

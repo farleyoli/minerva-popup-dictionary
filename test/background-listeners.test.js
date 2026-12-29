@@ -228,12 +228,12 @@ test('addCard passes the prevalence separately from the frequency when the file 
     };
     const pageArgs = await runAddCard({ word: 'Callow ' }, withFile);
     assert.strictEqual(pageArgs[6], '100');
-    assert.strictEqual(pageArgs[8], '64%');
+    assert.strictEqual(pageArgs[8], '64');
     assert.strictEqual(requested, 'chrome-extension://id/word_prevalence/prevalence.json');
     const aiArgs = await runAddCard({ word: 'callow', cardType: 'deepseek' }, withFile);
     assert.strictEqual(aiArgs[7], '100');
-    assert.strictEqual(aiArgs[10], '64%');
-    assert.strictEqual((await runAddCard({ word: 'nil' }, withFile))[8], '0%');
+    assert.strictEqual(aiArgs[10], '64');
+    assert.strictEqual((await runAddCard({ word: 'nil' }, withFile))[8], '0');
 });
 
 test('addCard leaves the prevalence blank without the file or the word', async () => {

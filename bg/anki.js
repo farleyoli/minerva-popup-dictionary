@@ -114,7 +114,7 @@ const MINERVA_CLOZE_SCROLL_SCRIPT = `<script>
 const MINERVA_CARD_TEMPLATE = {
     Name: "Minerva Card",
     Front: "{{#page-title}}<div class=\"source\">{{page-title}}{{#date-created}} · {{date-created}}{{/date-created}}</div>{{/page-title}}{{cloze:example-phrase}}" + MINERVA_CLOZE_SCROLL_SCRIPT,
-    Back: "{{#page-title}}<div class=\"source\">{{page-title}}{{#date-created}} · {{date-created}}{{/date-created}}</div>{{/page-title}}{{cloze:example-phrase}}{{#frequency}}<div class=\"frequency\">Freq: {{frequency}}</div>{{/frequency}}{{#prevalence}}<div class=\"prevalence\">Known by {{prevalence}}</div>{{/prevalence}}<hr id=\"answer\"><div class=\"answer-word\">{{word}}{{#ipa}} <span class=\"ipa\">/{{ipa}}/</span>{{/ipa}}</div><div class=\"definition\">{{definition}}</div>" + MINERVA_CLOZE_SCROLL_SCRIPT
+    Back: "{{#page-title}}<div class=\"source\">{{page-title}}{{#date-created}} · {{date-created}}{{/date-created}}</div>{{/page-title}}{{cloze:example-phrase}}{{#frequency}}<div class=\"frequency\">Freq: {{frequency}}</div>{{/frequency}}{{#prevalence}}<div class=\"prevalence\">Known by {{prevalence}}%</div>{{/prevalence}}<hr id=\"answer\"><div class=\"answer-word\">{{word}}{{#ipa}} <span class=\"ipa\">/{{ipa}}/</span>{{/ipa}}</div><div class=\"definition\">{{definition}}</div>" + MINERVA_CLOZE_SCROLL_SCRIPT
 };
 const MINERVA_MODEL_CSS = `
 .card {
@@ -262,7 +262,7 @@ const AI_MODEL_FIELDS = [
 const AI_CARD_TEMPLATE = {
     Name: "Minerva AI Card",
     Front: "{{#page-title}}<div class=\"source\">{{page-title}}{{#date-created}} · {{date-created}}{{/date-created}}</div>{{/page-title}}{{cloze:example-phrase}}" + MINERVA_CLOZE_SCROLL_SCRIPT,
-    Back: "{{#page-title}}<div class=\"source\">{{page-title}}{{#date-created}} · {{date-created}}{{/date-created}}</div>{{/page-title}}{{cloze:example-phrase}}{{#frequency}}<div class=\"frequency\">Freq: {{frequency}}</div>{{/frequency}}{{#prevalence}}<div class=\"prevalence\">Known by {{prevalence}}</div>{{/prevalence}}<hr id=\"answer\"><div class=\"answer-word\">{{word}}{{#ipa}} <span class=\"ipa\">/{{ipa}}/</span>{{/ipa}}</div><div class=\"definition\">{{definition}}</div>{{#japanese-definition}}<div class=\"japanese-definition\">{{japanese-definition}}</div>{{/japanese-definition}}{{#original-phrase}}<div class=\"original-phrase\"><div class=\"original-phrase-label\">Original context</div>{{original-phrase}}</div>{{/original-phrase}}" + MINERVA_CLOZE_SCROLL_SCRIPT
+    Back: "{{#page-title}}<div class=\"source\">{{page-title}}{{#date-created}} · {{date-created}}{{/date-created}}</div>{{/page-title}}{{cloze:example-phrase}}{{#frequency}}<div class=\"frequency\">Freq: {{frequency}}</div>{{/frequency}}{{#prevalence}}<div class=\"prevalence\">Known by {{prevalence}}%</div>{{/prevalence}}<hr id=\"answer\"><div class=\"answer-word\">{{word}}{{#ipa}} <span class=\"ipa\">/{{ipa}}/</span>{{/ipa}}</div><div class=\"definition\">{{definition}}</div>{{#japanese-definition}}<div class=\"japanese-definition\">{{japanese-definition}}</div>{{/japanese-definition}}{{#original-phrase}}<div class=\"original-phrase\"><div class=\"original-phrase-label\">Original context</div>{{original-phrase}}</div>{{/original-phrase}}" + MINERVA_CLOZE_SCROLL_SCRIPT
 };
 const AI_MODEL_EXTRA_CSS = `
 .japanese-definition {
@@ -587,7 +587,7 @@ async function addNoteToModel(model, fields) {
  * @param {string} dateCreated Date on which the card was created.
  * @param {string} frequency Word frequency rank.
  * @param {string} ipa Word IPA transcription.
- * @param {string} prevalence Share of people who know the word, such as "64%".
+ * @param {string} prevalence Percentage of people who know the word, such as "64".
  * @return {Object} Promise containing status of request to add card.
  */
 async function addCard(id, word, phrase, dfn, pageTitle, dateCreated, frequency, ipa, prevalence = "") {
@@ -618,7 +618,7 @@ async function addCard(id, word, phrase, dfn, pageTitle, dateCreated, frequency,
  * @param {string} frequency Word frequency rank.
  * @param {string} ipa Word IPA transcription.
  * @param {string} japaneseDefinition Simple Japanese definition of the word.
- * @param {string} prevalence Share of people who know the word, such as "64%".
+ * @param {string} prevalence Percentage of people who know the word, such as "64".
  * @return {Object} Promise containing status of request to add card.
  */
 async function addAiCard(id, word, phrase, originalPhrase, dfn, pageTitle, dateCreated, frequency, ipa, japaneseDefinition = "", prevalence = "") {
