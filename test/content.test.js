@@ -97,16 +97,16 @@ test('getPlainDefinitionText flattens numbered senses into plain text', () => {
         getPlainDefinitionText(
             '<ol><li>First sense.</li><li>Second <em>sense</em>.</li></ol>'
         ),
-        'First sense. Second sense.'
+        '[1] First sense. [2] Second sense.'
     );
     assert.strictEqual(
         getPlainDefinitionText('<ol><li>A<ol><li>Nested.</li></ol></li></ol>'),
-        'A Nested.'
+        '[1] A [2] Nested.'
     );
 });
 
 test('getPlainDefinitionText collapses whitespace and trims', () => {
-    assert.strictEqual(getPlainDefinitionText('  <ol>  <li>  spaced  </li> </ol>  '), 'spaced');
+    assert.strictEqual(getPlainDefinitionText('  <ol>  <li>  spaced  </li> </ol>  '), '[1] spaced');
 });
 
 test('getPopupPosition keeps an on-screen popup offset from the mouse', () => {
@@ -131,4 +131,15 @@ test('isInsidePopup reports points outside the popup bounds', () => {
     assert.strictEqual(isInsidePopup(99, 75, popup), false);
     assert.strictEqual(isInsidePopup(301, 75, popup), false);
     assert.strictEqual(isInsidePopup(150, 151, popup), false);
+});
+
+test('boldDefinitionSense bolds the sense numbered in the plain definition', () => {
+    const html = '<ol><li>A<ol><li>Nested.</li></ol></li></ol><ol><li>B</li></ol>';
+    const bold = sandbox.boldDefinitionSense;
+    assert.strictEqual(getPlainDefinitionText(html), '[1] A [2] Nested. [3] B');
+    assert.strictEqual(bold(html, 1), html.replace('A', '<b>A</b>'));
+    assert.strictEqual(bold(html, 2), html.replace('Nested.', '<b>Nested.</b>'));
+    assert.strictEqual(bold(html, 3), html.replace('B', '<b>B</b>'));
+    assert.strictEqual(bold(html, 0), html);
+    assert.strictEqual(bold(html, 9), html);
 });

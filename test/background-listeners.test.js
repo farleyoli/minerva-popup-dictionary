@@ -102,14 +102,14 @@ test('generateExamplePhrase reports the generated passage and Japanese definitio
     const sent = await run({
         msgType: 'generateExamplePhrase', word: 'run', definition: 'd', originalPhrase: 'o'
     }, {
-        generateExamplePhrase: async () => 'A short passage.',
+        generateExamplePhrase: async () => 'Sense: 2\nA short passage.',
         generateJapaneseDefinition: async () => '短い説明。'
     });
     assert.deepStrictEqual(sent, [[7, {
         msgType: 'generateExamplePhrase',
         msg: {
             state: 'success',
-            result: 'A short passage.',
+            result: 'A short passage.', sense: 2,
             japaneseDefinition: '短い説明。'
         }
     }]]);
@@ -119,12 +119,12 @@ test('generateExamplePhrase reports an empty Japanese definition when its reques
     const sent = await run({
         msgType: 'generateExamplePhrase', word: 'run', definition: 'd', originalPhrase: 'o'
     }, {
-        generateExamplePhrase: async () => 'A short passage.',
+        generateExamplePhrase: async () => 'Sense: 2\nA short passage.',
         generateJapaneseDefinition: async () => { throw new Error('no japanese'); }
     });
     assert.deepStrictEqual(sent, [[7, {
         msgType: 'generateExamplePhrase',
-        msg: { state: 'success', result: 'A short passage.', japaneseDefinition: '' }
+        msg: { state: 'success', result: 'A short passage.', sense: 2, japaneseDefinition: '' }
     }]]);
 });
 
@@ -197,7 +197,7 @@ test('the Japanese definition gets the page context, or the passage without one'
         await run({
             msgType: 'generateExamplePhrase', word: 'run', definition: 'd', originalPhrase
         }, {
-            generateExamplePhrase: async () => 'A short passage.',
+            generateExamplePhrase: async () => 'Sense: 2\nA short passage.',
             generateJapaneseDefinition: async (word, definition, context) => {
                 contexts.push(context);
                 return '走る';

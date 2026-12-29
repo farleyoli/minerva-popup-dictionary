@@ -53,29 +53,33 @@ async function messageHandler (request, sender) {
         case "addCard":
             retObj = await addCardForRequest(request).catch( error => {});
             break;
-        case "generateExamplePhrase":
+        case "generateExamplePhrase": {
             retObj = await generateExamplePhrase(
                 request.word, request.definition, request.originalPhrase
             ).catch( error => {
                 failureReason = error && error.reason ? error.reason : null;
             });
-            if (typeof retObj === "string" && retObj) {
+            const {passage, sense} = parsePassageReply(retObj || "");
+            retObj = null;
+            if (passage) {
                 // Without page context, the passage itself fixes the sense.
                 const japaneseDefinition = await generateJapaneseDefinition(
                     request.word, request.definition,
-                    request.originalPhrase || retObj
+                    request.originalPhrase || passage
                 ).catch( () => "" );
                 sendToTab(sender.tab.id, {
                     "msgType": request.msgType,
                     "msg": {
                         "state": "success",
-                        "result": retObj,
+                        "result": passage,
+                        "sense": sense,
                         "japaneseDefinition": japaneseDefinition
                     }
                 });
                 return;
             }
             break;
+        }
         case "checkAnki":
             retObj = await getAnkiVersion().catch( error => {});
             break;

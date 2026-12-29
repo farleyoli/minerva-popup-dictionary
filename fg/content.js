@@ -516,16 +516,35 @@ function getFullDefinitionText(dict, word) {
 
 /**
  * Converts the rendered definition HTML into plain text for the DeepSeek
- * prompt. Senses are separated so the model can tell them apart.
+ * prompt. Each sense is prefixed with its number in brackets, counting nested
+ * senses in reading order, so the model can report which one it used.
  * @param {string} dfnHtml Definition HTML produced by getFullDefinitionText.
  * @return {string} Plain-text definition.
  */
 function getPlainDefinitionText(dfnHtml) {
+    let senseNumber = 0;
     return String(dfnHtml)
+        .replace(/<li>/g, () => " [" + (++senseNumber) + "] ")
         .replace(/<\/?(li|ol|ul|p|div)>/g, " ")
         .replace(/<[^>]*>/g, "")
         .replace(/\s+/g, " ")
         .trim();
+}
+
+/**
+ * Bolds one sense of the rendered definition, without its sub-senses.
+ * @param {string} dfnHtml Definition HTML produced by getFullDefinitionText.
+ * @param {number} sense Sense number as assigned by getPlainDefinitionText.
+ * @return {string} Definition HTML, unchanged when there is no such sense.
+ */
+function boldDefinitionSense(dfnHtml, sense) {
+    let senseNumber = 0;
+    return String(dfnHtml).replace(/<li>([^<]*)/g, (match, text) => {
+        senseNumber++;
+        return senseNumber === sense && text.trim()
+            ? "<li><b>" + text + "</b>"
+            : match;
+    });
 }
 
 /**
@@ -580,7 +599,7 @@ function addCardFromPopup(dict, word, cardType, btn) {
         }
         btn.disabled = true;
         btn.innerText = "Generating…";
-        generateExamplePhrase(word, getPlainDefinitionText(dfn), getExamplePhraseText(), function(success, passage, reason, japaneseDefinition) {
+        generateExamplePhrase(word, getPlainDefinitionText(dfn), getExamplePhraseText(), function(success, passage, reason, japaneseDefinition, sense) {
             const wrappedPhrase = success ? wrapGeneratedPassageInParagraphs(passage, word) : "";
             if (!wrappedPhrase.includes("{{c1::")) {
                 btn.disabled = false;
@@ -594,7 +613,7 @@ function addCardFromPopup(dict, word, cardType, btn) {
             const originalPhrase = originalText
                 ? wrapExamplePhraseInParagraphs(originalText, word, match => "<b>" + match + "</b>")
                 : "";
-            addCard(word, word, wrappedPhrase, dfn, pageTitle, dateCreated, frequency, ipa, function(success) {
+            addCard(word, word, wrappedPhrase, boldDefinitionSense(dfn, sense), pageTitle, dateCreated, frequency, ipa, function(success) {
                 if (success) btn.remove();
             }, originalPhrase, "deepseek", escapeHtml((japaneseDefinition || "").trim()));
         });

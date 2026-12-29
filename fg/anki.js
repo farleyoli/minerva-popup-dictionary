@@ -53,18 +53,20 @@ const GENERATE_PHRASE_TIMEOUT_MS = 65000;
  * @param {string} definition Plain-text definition of the word.
  * @param {string} originalPhrase Raw page context where the word appeared.
  * @param {Function} callback Called with
- * (success, passage, reason, japaneseDefinition).
+ * (success, passage, reason, japaneseDefinition, sense), where sense is the
+ * number of the definition sense used, or 0 when unknown.
  */
 function generateExamplePhrase(word, definition, originalPhrase, callback) {
     let settled = false;
-    function finish(success, passage, reason, japaneseDefinition) {
+    function finish(success, passage, reason, japaneseDefinition, sense) {
         if (settled) return;
         settled = true;
         chrome.runtime.onMessage.removeListener(handleResult);
         clearTimeout(timeoutId);
         callback(
             success, passage, reason || "",
-            typeof japaneseDefinition === "string" ? japaneseDefinition : ""
+            typeof japaneseDefinition === "string" ? japaneseDefinition : "",
+            Number.isInteger(sense) ? sense : 0
         );
     }
     function handleResult(request) {
@@ -74,7 +76,7 @@ function generateExamplePhrase(word, definition, originalPhrase, callback) {
             typeof result === "string" && result.trim().length > 0;
         const reason = request.msg && request.msg.reason ? request.msg.reason : "";
         const japaneseDefinition = request.msg && request.msg.japaneseDefinition;
-        finish(success, success ? result : "", reason, japaneseDefinition);
+        finish(success, success ? result : "", reason, japaneseDefinition, request.msg && request.msg.sense);
     }
     const timeoutId = setTimeout(function() { finish(false, ""); }, GENERATE_PHRASE_TIMEOUT_MS);
     chrome.runtime.onMessage.addListener(handleResult);

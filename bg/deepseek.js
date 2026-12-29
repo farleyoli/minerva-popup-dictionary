@@ -164,13 +164,38 @@ function buildDeepSeekMessages(word, definitionText, originalPhrase) {
             : "- Use the target word in a single sense from the definition.",
         "- Make the passage easier to study than a newspaper article, and do not copy the original context.",
         "- Use clear, textbook-style vocabulary and avoid other rare words.",
-        "- Write plain text only: no quotes, titles, bullet points, or cloze markup.",
-        "- Before answering, reread the passage and confirm that every occurrence of the target word is exactly as written."
+        "- Write the passage as plain text only: no quotes, titles, bullet points, or cloze markup.",
+        "- Before answering, reread the passage and confirm that every occurrence of the target word is exactly as written.",
+        "",
+        "Senses in the definition are numbered in square brackets. Reply in exactly this format:",
+        "Sense: <number of the one sense used in the passage, choosing the most specific match, or 0 if none matches>",
+        "<the passage>"
     );
     return [
         {role: "system", content: DEEPSEEK_SYSTEM_PROMPT},
         {role: "user", content: lines.join("\n")}
     ];
+}
+
+/**
+ * Splits a passage reply into the reported sense number and the passage. The
+ * sense line is removed even when unusable, so it never ends up on a card.
+ * @param {string} reply Reply to the messages from buildDeepSeekMessages.
+ * @return {Object} {passage, sense}, where sense is 0 when not reported.
+ */
+function parsePassageReply(reply) {
+    const text = String(reply).trim();
+    const label = text.match(/^\W*sense\W*?:\W*(\d+|none\b)\W*/i);
+    if (!label) {
+        return {passage: text, sense: 0};
+    }
+    const newline = text.indexOf("\n");
+    const afterFirstLine = newline === -1 ? "" : text.slice(newline).trim();
+    const passage = afterFirstLine || text.slice(label[0].length);
+    return {
+        passage: passage.replace(/^["']+|["']+$/g, "").trim(),
+        sense: Number(label[1]) || 0
+    };
 }
 
 /**
@@ -262,11 +287,12 @@ async function requestDeepSeekChat(messages) {
 }
 
 /**
- * Calls the DeepSeek chat completions API and returns the generated passage.
+ * Calls the DeepSeek chat completions API and returns the raw reply, to be
+ * split into sense number and passage by parsePassageReply.
  * @param {string} word Word being studied.
  * @param {string} definitionText Plain-text definition of the word.
  * @param {string} originalPhrase Context from the page where the word appeared.
- * @return {Promise<string>} Generated 2-3 sentence passage.
+ * @return {Promise<string>} Sense line followed by a 2-3 sentence passage.
  */
 async function generateExamplePhrase(word, definitionText, originalPhrase) {
     return requestDeepSeekChat(

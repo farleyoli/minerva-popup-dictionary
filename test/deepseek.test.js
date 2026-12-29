@@ -284,3 +284,22 @@ test('both prompts pin the sense to the original context', async () => {
         assert.match(prompt, /Use only that sense/);
     }
 });
+
+test('parsePassageReply separates the sense number from the passage', () => {
+    const { parsePassageReply } = setup();
+    const cases = [
+        ['Sense: 3\nWe sat.', 'We sat.', 3],
+        ['**Sense:** [12]\n\n"We sat."', 'We sat.', 12],
+        ['Sense: 3 (river edge)\nWe sat.', 'We sat.', 3],
+        ['Sense: 3. We sat.', 'We sat.', 3],
+        ['Sense: 0\nWe sat.', 'We sat.', 0],
+        ['Sense: none\nWe sat.', 'We sat.', 0],
+        ['Sense: 3', '', 3],
+        ['We sat.', 'We sat.', 0],
+        ['Sense of duty drove her.', 'Sense of duty drove her.', 0],
+        ['', '', 0]
+    ];
+    for (const [reply, passage, sense] of cases) {
+        assert.deepStrictEqual({ ...parsePassageReply(reply) }, { passage, sense }, reply);
+    }
+});
